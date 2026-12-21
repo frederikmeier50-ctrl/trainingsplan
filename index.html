@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Krafttraining">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#001155">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Krafttraining – Kurzhantel-Dashboard</title>
+<style>
+  :root{
+    --navy:#001155; --blue:#086ADB; --light:#EEF3FB; --text:#1A1A2E; --muted:#5A6275;
+    --easy:#2E9E5B; --easy-bg:#E6F5EC; --mid:#E08A00; --mid-bg:#FDF1DC; --hard:#D0312D; --hard-bg:#FBE5E4;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"TheSans Swisscom",Arial,Helvetica,sans-serif;color:var(--text);background:#F4F6FA;font-size:17px;line-height:1.5}
+  .page{max-width:1000px;margin:0 auto;padding:24px 20px 60px}
+  header{background:var(--navy);color:#fff;border-radius:var(--radius);padding:28px 30px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+  header h1{margin:0;font-size:30px;line-height:1.2}
+  header p{margin:6px 0 0;opacity:.85}
+  .equip{display:flex;gap:10px;flex-wrap:wrap}
+  .db{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 14px;font-weight:bold;white-space:nowrap}
+  section{background:#fff;border-radius:var(--radius);padding:24px 26px;margin-top:20px;box-shadow:0 1px 3px rgba(0,17,85,.08)}
+  h2{margin:0 0 4px;font-size:23px;color:var(--navy)}
+  .lead{margin:0 0 18px;color:var(--muted)}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-size:16px;margin-right:10px;vertical-align:middle}
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .stat{background:var(--light);border-radius:12px;padding:18px}
+  .stat .big{font-size:40px;font-weight:bold;color:var(--blue);line-height:1.1}
+  .stat .lbl{font-weight:bold;margin:6px 0 4px}
+  .stat .src{font-size:13px;color:var(--muted)}
+  .stat a{color:var(--blue)}
+  .bar{height:10px;border-radius:5px;background:#D5DEEE;margin:10px 0 4px;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--blue);border-radius:5px}
+  .note{font-size:14px;color:var(--muted);margin-top:14px}
+  /* Guide */
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .step{border:2px solid var(--light);border-radius:12px;padding:16px;position:relative}
+  .step .t{font-weight:bold;color:var(--navy);font-size:18px}
+  .step .d{font-size:15px;color:var(--muted)}
+  .step:not(:last-child)::after{content:"➜";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--blue);font-size:20px}
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px;margin:0;padding:0;list-style:none}
+  .rules li{padding-left:30px;position:relative}
+  .rules li::before{content:"✓";position:absolute;left:4px;color:var(--easy);font-weight:bold}
+  .yoga{margin-top:16px;background:#F1ECFA;border-left:5px solid #7A4FC9;border-radius:10px;padding:14px 18px}
+  .safety{margin-top:12px;background:var(--hard-bg);border-left:5px solid var(--hard);border-radius:10px;padding:14px 18px;font-size:15px}
+  /* Grid */
+  .grid{display:grid;grid-template-columns:170px repeat(3,1fr);gap:8px}
+  .gh{font-weight:bold;text-align:center;padding:10px;border-radius:10px;color:#fff}
+  .gh.e{background:var(--easy)} .gh.m{background:var(--mid)} .gh.h{background:var(--hard)}
+  .cat{font-weight:bold;color:var(--navy);display:flex;align-items:center;padding:8px;background:var(--light);border-radius:10px}
+  details.ex{border-radius:10px;padding:10px 12px;cursor:pointer}
+  details.ex.e{background:var(--easy-bg)} details.ex.m{background:var(--mid-bg)} details.ex.h{background:var(--hard-bg)}
+  details.ex summary{font-weight:bold;list-style:none}
+  details.ex summary::-webkit-details-marker{display:none}
+  details.ex summary::after{content:" ＋";color:var(--muted);font-weight:normal}
+  details.ex[open] summary::after{content:" －"}
+  details.ex p{margin:6px 0 0;font-size:14px}
+  .wt{display:inline-block;font-size:13px;background:#fff;border-radius:999px;padding:2px 9px;margin-top:6px;font-weight:bold;color:var(--navy)}
+  /* Configurator */
+  .cfg{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end}
+  .cfg .grp .gl{font-weight:bold;margin-bottom:8px}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{border:2px solid #C9D3E6;border-radius:10px;padding:10px 18px;cursor:pointer;font-weight:bold;user-select:none}
+  .seg input:checked + label{color:#fff;border-color:transparent}
+  .seg input#l-e:checked + label{background:var(--easy)}
+  .seg input#l-m:checked + label{background:var(--mid)}
+  .seg input#l-h:checked + label{background:var(--hard)}
+  .seg input.tm:checked + label{background:var(--blue)}
+  .seg input:focus-visible + label{outline:3px solid var(--navy)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  button{font:inherit;font-weight:bold;border:none;border-radius:10px;padding:12px 20px;cursor:pointer}
+  .primary{background:var(--navy);color:#fff}
+  .secondary{background:var(--light);color:var(--navy)}
+  button:hover{filter:brightness(1.1)}
+  /* Workout */
+  #workout .summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .chip{border-radius:999px;padding:6px 14px;font-weight:bold;background:var(--light);color:var(--navy)}
+  .phase{margin-top:18px}
+  .phase h3{margin:0 0 8px;font-size:19px;color:var(--navy)}
+  .phase ul{margin:0;padding-left:22px}
+  table.wo{width:100%;border-collapse:collapse;font-size:16px}
+  table.wo th{background:var(--navy);color:#fff;text-align:left;padding:10px;font-size:14px}
+  table.wo td{padding:10px;border-bottom:1px solid #E3E8F2;vertical-align:top}
+  table.wo td.ck{text-align:center;white-space:nowrap}
+  table.wo input[type=checkbox]{width:22px;height:22px;accent-color:var(--easy)}
+  .tag{display:inline-block;font-size:12px;font-weight:bold;border-radius:6px;padding:2px 8px;color:#fff;margin-right:6px}
+  .tag.e{background:var(--easy)} .tag.m{background:var(--mid)} .tag.h{background:var(--hard)}
+  .catsmall{font-size:13px;color:var(--muted)}
+  .hint{font-size:13px;color:var(--muted)}
+  footer{font-size:13px;color:var(--muted);margin-top:24px;text-align:center}
+  footer a{color:var(--muted)}
+  @media (max-width:720px){
+    .flow{grid-template-columns:1fr} .step:not(:last-child)::after{content:"⬇";right:50%;top:auto;bottom:-22px;transform:translateX(50%)}
+    .grid{grid-template-columns:1fr 1fr 1fr} .grid .corner{display:none} .grid .cat{grid-column:1/-1}
+    header h1{font-size:24px}
+  }
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff;font-size:12.5px}
+    .page{padding:0;max-width:none}
+    section{box-shadow:none;border:1px solid #DDE3EE;padding:14px 16px;margin-top:10px;break-inside:avoid}
+    #workout{break-before:page}
+    .noprint{display:none!important}
+    header{padding:16px 18px} header h1{font-size:22px}
+    .stat .big{font-size:28px}
+    details.ex p{display:block}
+    details.ex summary::after{content:""}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+
+
+h3{color:var(--navy);margin:18px 0 8px;font-size:19px}
+.t-pull{--cc:#086ADB}.t-push{--cc:#7B4FD6}.t-legs{--cc:#0E9AA7}.t-full{--cc:#D9467A}.t-warm{--cc:#E08A00}.t-cool{--cc:#2E9E5B}
+svg .fr,svg .tr,svg .bk{stroke-linecap:round;stroke-width:4.2}
+svg .fr,svg .tr{stroke:#001155}svg .tr{stroke-width:5.5}
+svg .bk{stroke:#8A96B8}
+svg .hd{fill:#001155}
+svg .dbl rect{fill:#E4572E}
+svg .floor{stroke:#C9D2E3;stroke-width:2}
+svg .prop{fill:none;stroke:#9AA6C0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg .hatch{stroke:#C9D2E3;stroke-width:1.5}
+svg .mat{fill:#9CC3F5}
+svg .arw{fill:none;stroke:#E08A00;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+svg .chev{fill:none;stroke:#9AA6C0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lib-wrap{overflow-x:auto;padding-bottom:4px}
+.lib-grid{display:grid;grid-template-columns:120px repeat(3,minmax(170px,1fr));gap:10px;min-width:650px}
+.lh{text-align:center;font-weight:bold;padding:6px;border-radius:8px;color:#fff}
+.lh.e{background:var(--easy)}.lh.m{background:var(--mid)}.lh.h{background:var(--hard)}
+.lc{display:flex;align-items:center;font-weight:bold;color:var(--navy);padding:6px 10px;border-left:6px solid var(--cc);border-radius:6px;background:var(--light);line-height:1.25}
+.lcard{background:#fff;border:2px solid #E3E8F2;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.lcard.b-e{border-color:#BFE3CD}.lcard.b-m{border-color:#F5D9A6}.lcard.b-h{border-color:#F2BDBB}
+.lthumb{background:var(--light);border-radius:8px;padding:4px}
+.lthumb svg{width:100%;height:auto;display:block;cursor:zoom-in}
+.lname{font-weight:bold;cursor:pointer;text-align:center;line-height:1.25}
+.lmeta{font-size:13px;color:var(--muted);text-align:center}
+.add{border:none;background:var(--navy);color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:15px;cursor:pointer;margin-top:auto}
+.add:hover{background:var(--blue)}
+.lib-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.cfgtop{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;margin-bottom:14px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.mode{border:2px solid #E3E8F2;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.mode h3{margin:0}
+.mode p{margin:0;color:var(--muted);font-size:15px}
+.tip{background:var(--light);border-radius:10px;padding:10px 14px;font-size:15px;margin:14px 0 0}
+.wk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.wk-head .sub{color:var(--muted)}
+.dur{background:var(--navy);color:#fff;border-radius:999px;padding:8px 18px;font-weight:bold;font-size:20px;white-space:nowrap}
+.flowline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0;font-weight:bold}
+.flowline span.p{background:var(--light);border-radius:999px;padding:4px 12px}
+.wk-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0}
+.box{background:var(--light);border-radius:12px;padding:12px 14px}
+.bl{font-weight:bold;color:var(--navy);margin-bottom:6px}
+.chip{display:inline-block;font-weight:normal;color:var(--text);background:#fff;border:1px solid #D5DEEE;border-radius:999px;padding:4px 10px;margin:3px 4px 3px 0;font-size:15px}
+.cchip{display:inline-block;border-radius:999px;padding:4px 10px;margin:3px 4px 3px 0;font-size:15px;font-weight:bold}
+.cchip.ok{background:#E6F5EC;color:#1E7A45}.cchip.miss{background:#FBE5E4;color:#B0201C}
+.warn{color:#B0201C;font-size:14px;margin-top:4px}
+.ph{margin-top:16px;border-radius:12px;border:2px solid #E3E8F2}
+.ph-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:var(--light);border-radius:10px 10px 0 0}
+.ph-warm .ph-h{background:#FDF1DC}.ph-cool .ph-h{background:#E6F5EC}
+.ph-t{font-weight:bold;font-size:19px;color:var(--navy)}
+.ph-s{color:var(--muted);font-size:14px;flex:1;min-width:180px}
+.rounds{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:3px 6px;border:1px solid #D5DEEE;font-size:15px}
+.rounds button{width:30px;height:30px;border-radius:50%;border:none;background:var(--navy);color:#fff;font-size:18px;cursor:pointer;line-height:1}
+.mods{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:8px}
+.mod{display:grid;grid-template-columns:24px 26px 150px 1fr auto;grid-template-areas:"h n t i c";gap:10px;align-items:center;background:#fff;border:1px solid #E3E8F2;border-left:6px solid var(--cc);border-radius:10px;padding:8px}
+.mod .handle{grid-area:h;cursor:grab;font-size:22px;color:#9AA6C0;user-select:none;text-align:center}
+.mod .no{grid-area:n;width:26px;height:26px;border-radius:50%;background:var(--cc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+.mod .thumb{grid-area:t;background:var(--light);border-radius:8px;padding:3px}
+.mod .thumb svg{width:100%;height:auto;display:block;cursor:zoom-in}
+.mod .info{grid-area:i;min-width:0}
+.mod .ctl{grid-area:c;display:flex;flex-direction:column;gap:4px}
+.nm{font-weight:bold;font-size:18px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lnk{cursor:pointer}
+.lnk:hover{color:var(--blue)}
+.tag{font-size:12px;color:#fff;background:var(--cc);border-radius:999px;padding:2px 8px}
+.lv{font-size:12px;border-radius:999px;padding:2px 8px;font-weight:bold}
+.lv.e{background:var(--easy-bg);color:#1E7A45}.lv.m{background:var(--mid-bg);color:#9A5E00}.lv.h{background:var(--hard-bg);color:#B0201C}
+.lock{font-size:12px;background:#FFF4D6;border-radius:999px;padding:2px 8px;color:#7A5A00}
+.fields{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0;font-size:15px}
+.fields input,.fields select{font:inherit;font-size:15px;padding:3px 6px;border:1px solid #C9D2E3;border-radius:6px;background:#fff}
+.fields input{width:170px}
+.nd{font-size:14px;color:var(--muted)}
+.ticks{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:4px}
+.ticks input{width:18px;height:18px;vertical-align:middle}
+.ctl button{width:34px;height:30px;border:1px solid #C9D2E3;background:#fff;border-radius:6px;cursor:pointer;font-size:14px}
+.ctl button[data-act=del]{color:#B0201C}
+.ctl button:disabled{opacity:.3;cursor:default}
+.mod.dragging{opacity:.4}
+.mod.over{outline:3px dashed var(--blue);outline-offset:2px}
+.empty{color:var(--muted);padding:14px;text-align:center;border:2px dashed #D5DEEE;border-radius:10px;list-style:none}
+dialog{border:none;border-radius:16px;max-width:640px;width:92vw;padding:0;color:var(--text)}
+dialog::backdrop{background:rgba(0,17,85,.45)}
+.dbody{padding:20px 22px}
+.dbody h3{margin:0 0 6px;font-size:22px}
+.dimg{background:var(--light);border-radius:12px;padding:8px;margin:10px 0}
+.dimg svg{width:100%;height:auto;display:block}
+.dbody table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.dbody td,.dbody th{border-bottom:1px solid #E3E8F2;padding:5px 6px;text-align:left}
+.dclose{float:right;border:none;background:var(--light);border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+#toast.show{opacity:1}
+.imgnote{font-size:13px;color:var(--muted);margin-top:8px}
+@media (max-width:640px){
+  .mod{grid-template-columns:24px 1fr auto;grid-template-areas:"h t c" "i i i"}
+  .mod .no{display:none}
+  .mod .thumb{max-width:220px}
+  header h1{font-size:24px}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .page{padding:0;max-width:none}
+  section{box-shadow:none;padding:10px 0}
+  .noprint,.ctl,.handle,.rounds button,.add,dialog,#toast{display:none!important}
+  #wk{break-before:page}
+  .mod,.lcard,.ph-h{break-inside:avoid}
+  .mod{grid-template-columns:22px 120px 1fr;grid-template-areas:"n t i"}
+  .fields input,.fields select{border:none;-webkit-appearance:none;appearance:none;padding:0;background:none}
+  a{color:inherit}
+  @page{size:A4;margin:12mm}
+}
+
+.why{margin:0;font-size:17px}.why a{color:var(--blue)}
+.wguide{margin:14px 0;padding:14px 16px;border-radius:10px;background:#E8F1FD;border-left:6px solid var(--blue)}
+a.yt{color:#C4302B;font-weight:bold;text-decoration:none;white-space:nowrap}a.yt:hover{text-decoration:underline}
+a.ytc{display:block;text-align:center;font-size:14px}
+a.ytbig{display:inline-block;background:#C4302B;color:#fff;border-radius:8px;padding:5px 12px}a.ytbig:hover{text-decoration:none;background:#A32621}
+@media print{a.yt{display:none}}
+.whint{margin:10px 0 4px;padding:10px 14px;border-radius:10px;background:#E8F1FD;font-size:15px}
+
+/* ===== Tablet / iPad-Optimierung ===== */
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:70px}
+body{-webkit-tap-highlight-color:rgba(8,106,219,.15);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select,input,label,.lnk,.lname,.thumb,.lthumb,a{touch-action:manipulation}
+.topnav{position:sticky;top:0;z-index:40;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 10px;background:rgba(244,246,250,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #DDE3EE;margin:-24px -20px 16px}
+.topnav a{text-decoration:none;color:var(--navy);font-weight:bold;padding:10px 18px;border-radius:999px;background:#fff;border:1px solid #D5DEEE;min-height:44px;display:inline-flex;align-items:center}
+.topnav a.hl{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* Eingaben ≥16px: verhindert automatisches Zoomen in iPad-Safari */
+.fields input,.fields select{font-size:16px;padding:8px 10px;min-height:44px}
+.fields input{width:190px}
+.fields{gap:12px;align-items:center}
+.seg label{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding-left:22px;padding-right:22px}
+.primary,.secondary{min-height:48px;padding-left:20px;padding-right:20px}
+.add{min-height:44px;font-size:16px}
+.ctl{gap:6px}
+.ctl button{width:44px;height:44px;font-size:18px;border-radius:8px}
+.rounds button{width:40px;height:40px;font-size:22px}
+.ticks{gap:8px}
+.ticks label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border:1px solid #D5DEEE;border-radius:999px;background:#fff;cursor:pointer}
+.ticks input{width:24px;height:24px;margin:0}
+.ticks label:has(input:checked){background:#E6F5EC;border-color:#9ED3B2;color:#1E7A45;font-weight:bold}
+.mod .handle{touch-action:none;font-size:28px;min-height:60px;display:flex;align-items:center;justify-content:center;width:32px;border-radius:8px;background:#F4F6FA}
+.mod{grid-template-columns:32px 26px 150px 1fr auto}
+.mod.dragging{opacity:.55;transform:scale(1.01);box-shadow:0 8px 24px rgba(0,17,85,.2)}
+.dclose{width:44px;height:44px}
+dialog{max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
+dialog .add{position:sticky;bottom:0;width:100%}
+a.yt{display:inline-flex;align-items:center;min-height:36px}
+.lib-wrap{-webkit-overflow-scrolling:touch}
+@media (hover:none){.add:hover{background:var(--navy)}.lnk:hover{color:inherit}.lthumb svg,.mod .thumb svg{cursor:pointer}}
+/* iPad Hochformat (ca. 744–834 px) */
+@media (min-width:700px) and (max-width:900px){
+  .page{padding:24px 18px 60px}
+  .lib-grid{grid-template-columns:96px repeat(3,1fr);min-width:0;gap:8px}
+  .lc{font-size:15px;padding:6px 8px}
+  .lib-row{grid-template-columns:repeat(3,1fr)}
+  .mod{grid-template-columns:32px 130px 1fr auto;grid-template-areas:"h t i c"}
+  .mod .no{display:none}
+}
+/* iPad Querformat (ca. 1024–1366 px) */
+@media (min-width:901px){
+  .page{max-width:1180px}
+  .lib-row{grid-template-columns:repeat(6,1fr)}
+}
+@media (min-width:1100px){
+  .ph-main .mods{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .mod{grid-template-columns:32px 1fr auto;grid-template-areas:"h t c" "i i i"}
+}
+@media print{.topnav{display:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="topnav noprint" id="topnav">
+  <a href="#s-guide">Guide</a><a href="#lib">Übungen</a><a href="#s-cfg">Zusammenstellen</a><a href="#wk" class="hl">Workout</a>
+</nav>
+<header>
+  <div>
+    <h1>Krafttraining</h1>
+    <p>Einfaches Ganzkörpertraining für zu Hause mit Kurzhanteln</p>
+  </div>
+  <div class="equip">
+    <span class="db">🏋️ 2× 2 kg</span>
+    <span class="db">🏋️ 2× 7 kg</span>
+  </div>
+</header>
+
+<!-- 1. WARUM -->
+<section>
+  <h2><span class="num">1</span>Warum Krafttraining im Alter zählt</h2>
+  <p class="why">Ab etwa 50 verliert der Körper ohne Training jährlich rund <b>1–2 % Muskelmasse</b> (<a href="https://www.uni-heute.de/neuigkeiten/ebs/krafttraining-gegen-sarkopenie-warum-auch-im-alter-jede-einheit-zaehlt/" target="_blank" rel="noopener">uni-heute.de</a>). Menschen, die regelmässig Krafttraining machen, haben laut einer Meta-Analyse von 16 Kohortenstudien ein um <b>rund 15 % tieferes Sterberisiko</b>, kombiniert mit Ausdauertraining sogar <b>rund 40 %</b> (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9209691" target="_blank" rel="noopener">Momma et al., Br J Sports Med 2022</a>; Beobachtungsdaten, kein Ursachenbeweis). Die WHO empfiehlt deshalb Kraftübungen für alle grossen Muskelgruppen an mindestens <b>2 Tagen pro Woche</b> (<a href="https://www.ncbi.nlm.nih.gov/books/NBK566046/" target="_blank" rel="noopener">WHO-Leitlinien</a>).</p>
+</section>
+
+<!-- 2. GUIDE -->
+<section id="s-guide">
+  <h2><span class="num">2</span>Mini-Guide: So ist ein Training aufgebaut</h2>
+  <p class="lead">Jede Einheit folgt demselben einfachen Ablauf.</p>
+  <div class="flow">
+    <div class="step"><div class="t">① Aufwärmen</div><div class="d">3–5 Min. lockere Bewegung. <b>Immer mit Handgelenkkreisen</b> – die Handgelenke tragen bei Hantel- und Stützübungen viel Last. Danach z. B. Marschieren, Arm- und Hüftkreisen.</div></div>
+    <div class="step"><div class="t">② Kraft-Zirkel</div><div class="d">Je eine Übung pro Kategorie: Ziehen, Drücken, Unterkörper, Ganzkörper. Mehrere Runden, kurze Pausen.</div></div>
+    <div class="step"><div class="t">③ Abkühlen</div><div class="d">2–5 Min. sanft dehnen und ruhig atmen.</div></div>
+  </div>
+  <ul class="rules">
+    <li><b>2–3× pro Woche</b>, mit mindestens einem Ruhetag dazwischen</li>
+    <li><b>8–12 Wiederholungen</b> pro Übung, langsam und kontrolliert</li>
+    <li><b>Mässige, aber spürbare Anstrengung:</b> anspruchsvoll, ohne ins Zittern zu kommen – die Technik bleibt sauber</li>
+    <li><b>Steigern</b>, wenn jeder Satz viel zu leicht ist: Gewicht erhöhen (2 kg → 7 kg) oder die anspruchsvollere Übung wählen</li>
+    <li><b>Pausen:</b> ca. 30–40 Sek. zwischen den Übungen, 1 Min. zwischen den Runden</li>
+    <li><b>Atmen:</b> bei der Anstrengung ausatmen, nie die Luft anhalten</li>
+  </ul>
+  <div class="wguide">🏋️ <b>Welches Gewicht passt?</b> Mach einen Probesatz: Schaffst du <b>8–12 Wiederholungen sauber</b>, wären danach noch etwa <b>2–3 weitere möglich</b> und du kommst <b>nicht ins Zittern</b>, passt das Gewicht. Zitterst du oder schaffst keine 8 → leichter (7 kg → 2 kg oder ohne Gewicht). Wären locker noch 5 und mehr möglich → schwerer oder anspruchsvollere Übung.</div>
+  <div class="yoga">🧘 <b>Kombination mit Yoga:</b> Krafttraining lässt sich gut <b>vor oder nach einer Yoga-Session</b> machen. <b>Davor:</b> Das Krafttraining wärmt auf, die Yoga-Einheit dient danach als Dehnung und Entspannung – das eigene Abkühlen kann entfallen. <b>Danach:</b> Der Körper ist bereits mobilisiert, das Aufwärmen kann kürzer ausfallen. Bei intensivem Yoga (z. B. Power Yoga) lieber das leichtere Workout wählen.</div>
+  <div class="safety">⚠️ <b>Sicherheit:</b> Bei Herz-, Blutdruck-, Rücken- oder Gelenkproblemen oder nach längerer Trainingspause vorher ärztlich abklären. Bei stechenden Schmerzen, Schwindel oder Atemnot sofort aufhören.</div>
+</section>
+
+
+<!-- 3. ÜBUNGEN -->
+<section>
+  <h2><span class="num">3</span>Übungen nach Kategorie und Schwierigkeit</h2>
+  <p class="lead">Bild oder Name anklicken für Anleitung und Hantel-Empfehlung. Mit <b>＋ hinzufügen</b> kommt die Übung ins Workout (Abschnitt 5).</p>
+  <div id="lib"></div>
+  <p class="imgnote">Bilder: schematische Darstellung Start → Endposition. Rot-orange = Hantel, hellere Linien = hinterer Arm/hinteres Bein.</p>
+</section>
+
+<!-- 4. ZUSAMMENSTELLEN -->
+<section class="noprint" id="s-cfg">
+  <h2><span class="num">4</span>Workout zusammenstellen</h2>
+  <p class="lead">Automatisch erstellen lassen oder selbst zusammenstellen – danach ist alles frei anpassbar.</p>
+  <div class="cfgtop">
+    <div class="grp"><div class="gl">Stufe (bestimmt auch die Hantel-Vorschläge)</div>
+      <div class="seg">
+        <input type="radio" name="lvl" id="l-e" value="0" checked><label for="l-e">Einfach</label>
+        <input type="radio" name="lvl" id="l-m" value="1"><label for="l-m">Mittel</label>
+        <input type="radio" name="lvl" id="l-h" value="2"><label for="l-h">Schwer</label>
+      </div></div>
+  </div>
+  <div class="modes">
+    <div class="mode">
+      <h3>⚙️ Automatisch</h3>
+      <p>Enthält immer alle vier Kategorien. Wähle die Zeit:</p>
+      <div class="seg">
+        <input type="radio" name="tm" id="t15" value="15" checked><label for="t15">15 Min.</label>
+        <input type="radio" name="tm" id="t30" value="30"><label for="t30">30 Min.</label>
+      </div>
+      <div class="btns">
+        <button class="primary" id="btnGen">Workout erstellen</button>
+        <button class="secondary" id="btnShuffle">🔀 Neu mischen</button>
+      </div>
+    </div>
+    <div class="mode">
+      <h3>✍️ Selbst zusammenstellen</h3>
+      <p>Startet ein leeres Workout (Handgelenkkreisen ist immer dabei). Danach in Abschnitt 3 die gewünschten Übungen mit <b>＋ hinzufügen</b> wählen. Ein Check zeigt, ob alle vier Kategorien vorkommen.</p>
+      <div class="btns"><button class="primary" id="btnEmpty">Leeres Workout beginnen</button></div>
+    </div>
+  </div>
+  <p class="tip">💡 <b>Modular anpassen:</b> Übungen am Griff ⠿ ziehen oder mit ▲ ▼ verschieben, mit ✕ entfernen, Wiederholungen und Hanteln direkt ändern, Runden mit − / + einstellen. Dein Workout bleibt in diesem Browser gespeichert.
+  <button class="secondary" id="btnPrint" style="margin-left:8px">🖨️ Drucken</button></p>
+</section>
+
+<!-- 5. WORKOUT -->
+<section id="wk"></section>
+
+<dialog id="dlg"><div class="dbody" id="dbody"></div></dialog>
+<div id="toast"></div>
+
+<footer>Dieses Dashboard ersetzt keine medizinische Beratung. Quellen: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9209691" target="_blank" rel="noopener">Momma et al. 2022</a> · <a href="https://www.uni-heute.de/neuigkeiten/ebs/krafttraining-gegen-sarkopenie-warum-auch-im-alter-jede-einheit-zaehlt/" target="_blank" rel="noopener">uni-heute.de</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK566046/" target="_blank" rel="noopener">WHO</a></footer>
+</div>
+
+<script>
+"use strict";
+const LEVELS=["Einfach","Mittel","Schwer"],LC=["e","m","h"];
+const CATN={pull:"Ziehen",push:"Drücken",legs:"Unterkörper",full:"Ganzkörper",warm:"Aufwärmen",cool:"Abkühlen"};
+const CATL={pull:"Oberkörper ziehen",push:"Oberkörper drücken",legs:"Unterkörper",full:"Ganzkörper"};
+const MAIN=["pull","push","legs","full"];
+const WOPT=["ohne Gewicht","1× 2 kg","2× 2 kg","1× 7 kg","2× 7 kg"];
+const WNEED=[[0,0],[1,0],[2,0],[0,1],[0,2]];
+const NEED={mat:"🟦 Matte",chair:"🪑 Stabiler Stuhl",wall:"🧱 Freie Wand",walk:"🚶 Gehweg ca. 10 m"};
+const PAUSE_EX=30,PAUSE_ROUND=60;
+
+/* ---------- Bilder (schematische Strichfiguren) ---------- */
+const ST={H:[50,17],N:[50,27],P:[50,56],Le:[49,42],Lh:[50,56],Re:[51,42],Rh:[52,56],Lk:[48,74],Lf:[47,91],Rk:[52,74],Rf:[54,91]};
+const FR={H:[50,17],N:[50,27],P:[50,56],Le:[40,41],Lh:[38,55],Re:[60,41],Rh:[62,55],Lk:[45,74],Lf:[44,91],Rk:[55,74],Rf:[56,91]};
+const S=(b,o)=>Object.assign({},b,o);
+const PR={
+ mat:'<rect class="mat" x="3" y="91" width="94" height="3" rx="1.5"/>',
+ chairR:'<path class="prop" d="M70 62H94M72 62V92M92 62V92M94 62V40"/>',
+ chairF:'<path class="prop" d="M33 64H67M35 64V92M65 64V92M37 64V36H63V64"/>',
+ chairL:'<path class="prop" d="M3 66H28M5 66V92M26 66V92M3 66V44"/>',
+ wall:'<path class="prop" d="M87 4V92"/><path class="hatch" d="M87 14l6-6M87 28l6-6M87 42l6-6M87 56l6-6M87 70l6-6M87 84l6-6"/>'
+};
+function arrow(x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1),h=5,f=n=>n.toFixed(1);
+ return `<path class="arw" d="M${x1} ${y1}L${x2} ${y2}M${f(x2-h*Math.cos(a-0.55))} ${f(y2-h*Math.sin(a-0.55))}L${x2} ${y2}L${f(x2-h*Math.cos(a+0.55))} ${f(y2-h*Math.sin(a+0.55))}"/>`;}
+function rot(cx,cy,r){return `<path class="arw" d="M${cx+r} ${cy}A${r} ${r} 0 1 1 ${cx} ${cy-r}M${cx-3} ${cy-r-3}L${cx} ${cy-r}L${cx-3} ${cy-r+3}"/>`;}
+function fig(p){const L=(a,b,c)=>`<line class="${c}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+ return L(p.N,p.Le,"bk")+L(p.Le,p.Lh,"bk")+L(p.P,p.Lk,"bk")+L(p.Lk,p.Lf,"bk")+L(p.N,p.P,"tr")+L(p.P,p.Rk,"fr")+L(p.Rk,p.Rf,"fr")+L(p.N,p.Re,"fr")+L(p.Re,p.Rh,"fr")+`<circle class="hd" cx="${p.H[0]}" cy="${p.H[1]}" r="7"/>`;}
+function dbell(pt){return `<g class="dbl" transform="translate(${pt[0]} ${pt[1]})"><rect x="-6" y="-1.2" width="12" height="2.4"/><rect x="-7.5" y="-4" width="3.2" height="8" rx="1"/><rect x="4.3" y="-4" width="3.2" height="8" rx="1"/></g>`;}
+function svg(frames){const W=100,G=16,n=frames.length,tw=n*W+(n-1)*G;let out="";
+ frames.forEach((f,i)=>{const x=i*(W+G);
+  let g='<line class="floor" x1="0" y1="92" x2="100" y2="92"/>'+(f.pr||[]).map(k=>PR[k]).join("")+fig(f.p);
+  g+=(f.db||"").split("").filter(Boolean).map(c=>dbell(c==="L"?f.p.Lh:f.p.Rh)).join("")+(f.ov||"");
+  out+=`<g transform="translate(${x} 0)">${g}</g>`;
+  if(i<n-1)out+=`<path class="chev" transform="translate(${x+W} 0)" d="M5 40l7 8-7 8"/>`;});
+ return `<svg viewBox="0 -4 ${tw} 100" role="img" aria-hidden="true">${out}</svg>`;}
+
+const SQ={P:[36,66],N:[52,38],H:[58,30],Lk:[56,72],Lf:[50,91],Rk:[58,72],Rf:[52,91]};
+const LIE={H:[14,82],N:[23,85],P:[52,86],Lk:[66,70],Lf:[76,90],Rk:[68,70],Rf:[79,90]};
+const PRONE={Lf:[8,88],Lk:[24,88],Rf:[9,89],Rk:[25,89],P:[42,87],N:[66,86],H:[75,83],Le:[79,87],Lh:[92,87],Re:[80,88],Rh:[93,88]};
+const IMG={
+ curl:[{p:ST,db:"LR"},{p:S(ST,{Lh:[58,31],Rh:[61,31],Re:[52,42]}),db:"LR"}],
+ row:[{p:{P:[40,54],N:[68,42],H:[77,38],Le:[71,52],Lh:[74,62],Re:[66,56],Rh:[66,70],Lk:[46,73],Lf:[50,91],Rk:[34,73],Rf:[28,91]},db:"R",pr:["chairR"]},
+      {p:{P:[40,54],N:[68,42],H:[77,38],Le:[71,52],Lh:[74,62],Re:[54,40],Rh:[56,54],Lk:[46,73],Lf:[50,91],Rk:[34,73],Rf:[28,91]},db:"R",pr:["chairR"]}],
+ dead:[{p:S(ST,{Le:[51,42],Lh:[54,56],Re:[52,42],Rh:[55,56]}),db:"LR"},
+       {p:{P:[40,54],N:[66,44],H:[74,41],Le:[67,58],Lh:[67,71],Re:[68,58],Rh:[68,71],Lk:[45,73],Lf:[46,91],Rk:[47,73],Rf:[49,91]},db:"LR"}],
+ bench:[{p:S(LIE,{Le:[33,89],Lh:[33,76],Re:[34,89],Rh:[34,76]}),db:"LR",pr:["mat"]},
+        {p:S(LIE,{Le:[24,72],Lh:[24,59],Re:[25,72],Rh:[25,59]}),db:"LR",pr:["mat"]}],
+ spress:[{p:{H:[50,24],N:[50,34],P:[50,62],Lk:[42,68],Lf:[41,91],Rk:[58,68],Rf:[59,91],Le:[36,44],Lh:[36,30],Re:[64,44],Rh:[64,30]},db:"LR",pr:["chairF"]},
+         {p:{H:[50,24],N:[50,34],P:[50,62],Lk:[42,68],Lf:[41,91],Rk:[58,68],Rf:[59,91],Le:[40,20],Lh:[42,6],Re:[60,20],Rh:[58,6]},db:"LR",pr:["chairF"]}],
+ push:[{p:{Lf:[14,90],Rf:[15,90],Lk:[29,84],Rk:[30,84],P:[44,78],N:[70,67],H:[78,64],Le:[70,79],Lh:[70,91],Re:[71,79],Rh:[72,91]},pr:["mat"]},
+       {p:{Lf:[14,90],Rf:[15,90],Lk:[29,87],Rk:[30,87],P:[44,84],N:[70,79],H:[79,77],Le:[61,82],Lh:[70,91],Re:[62,82],Rh:[72,91]},pr:["mat"]}],
+ squat:[{p:S(ST,{Le:[52,42],Lh:[58,35],Re:[53,42],Rh:[59,35]}),db:"R"},
+        {p:S(ST,Object.assign({Le:[56,50],Lh:[64,43],Re:[57,50],Rh:[65,43]},SQ)),db:"R"}],
+ lunge:[{p:ST,db:"LR"},
+        {p:{P:[48,66],N:[48,37],H:[48,28],Le:[47,51],Lh:[47,64],Re:[49,51],Rh:[49,64],Rk:[67,68],Rf:[68,91],Lk:[36,86],Lf:[22,90]},db:"LR"}],
+ bulg:[{p:{P:[50,52],N:[50,23],H:[50,14],Le:[49,38],Lh:[49,51],Re:[51,38],Rh:[51,51],Rk:[60,71],Rf:[64,91],Lk:[38,68],Lf:[24,64]},db:"LR",pr:["chairL"]},
+       {p:{P:[50,64],N:[52,35],H:[53,26],Le:[51,50],Lh:[51,63],Re:[53,50],Rh:[53,63],Rk:[69,70],Rf:[68,91],Lk:[40,82],Lf:[24,64]},db:"LR",pr:["chairL"]}],
+ superman:[{p:PRONE,pr:["mat"]},
+           {p:S(PRONE,{Lf:[9,77],Lk:[25,84],Rf:[10,78],Rk:[26,85],N:[65,83],H:[74,78],Le:[78,78],Lh:[91,72],Re:[79,79],Rh:[92,73]}),pr:["mat"]}],
+ farmers:[{p:{P:[48,56],N:[49,27],H:[50,17],Le:[48,42],Lh:[48,57],Re:[50,42],Rh:[50,57],Lk:[44,74],Lf:[38,91],Rk:[56,73],Rf:[60,91]},db:"LR",ov:arrow(64,12,86,12)},
+          {p:{P:[48,56],N:[49,27],H:[50,17],Le:[48,42],Lh:[48,57],Re:[50,42],Rh:[50,57],Lk:[56,73],Lf:[60,91],Rk:[44,74],Rf:[38,91]},db:"LR",ov:arrow(64,12,86,12)}],
+ thruster:[{p:S(ST,Object.assign({Le:[56,50],Lh:[58,36],Re:[57,50],Rh:[59,36]},SQ)),db:"LR"},
+           {p:S(ST,{H:[50,22],N:[50,31],P:[50,58],Lk:[48,75],Rk:[52,75],Le:[52,17],Lh:[53,3],Re:[53,17],Rh:[54,3]}),db:"LR"}],
+ wrist:[{p:S(ST,{Le:[54,41],Lh:[66,37],Re:[55,41],Rh:[67,37]}),ov:rot(72,37,7)}],
+ march:[{p:S(ST,{Le:[45,41],Lh:[42,53],Re:[56,41],Rh:[62,32],Rk:[66,60],Rf:[64,78]}),ov:arrow(80,74,80,56)}],
+ armc:[{p:S(FR,{Le:[35,28],Lh:[20,26],Re:[65,28],Rh:[80,26]}),ov:rot(13,26,6)+rot(87,26,6)}],
+ shoulder:[{p:FR,ov:rot(37,24,6)+rot(63,24,6)}],
+ hip:[{p:S(FR,{Le:[37,41],Lh:[44,54],Re:[63,41],Rh:[56,54]}),ov:'<ellipse class="arw" cx="50" cy="58" rx="16" ry="5"/>'+arrow(62,62,66,61)}],
+ half:[{p:ST},{p:S(ST,{P:[42,62],N:[54,35],H:[58,26],Le:[60,44],Lh:[72,42],Re:[61,44],Rh:[73,42],Lk:[56,74],Lf:[50,91],Rk:[58,74],Rf:[52,91]})}],
+ chest:[{p:S(ST,{N:[51,27],H:[52,17],Le:[44,42],Lh:[40,56],Re:[45,42],Rh:[41,56]}),ov:arrow(64,34,74,34)}],
+ hams:[{p:{P:[44,56],N:[62,36],H:[68,28],Le:[60,48],Lh:[62,62],Re:[61,48],Rh:[63,62],Rk:[56,73],Rf:[68,90],Lk:[42,74],Lf:[40,91]}}],
+ calf:[{p:{P:[46,58],N:[66,32],H:[71,24],Le:[76,34],Lh:[86,30],Re:[77,35],Rh:[86,33],Rk:[60,74],Rf:[64,91],Lk:[36,75],Lf:[26,91]},pr:["wall"]}],
+ side:[{p:S(FR,{N:[48,28],H:[45,19],Re:[54,14],Rh:[42,5],Le:[42,42],Lh:[43,55]}),ov:arrow(74,22,66,10)}],
+ child:[{p:{Lf:[16,90],Rf:[17,90],Lk:[38,90],Rk:[39,90],P:[24,76],N:[52,82],H:[60,84],Le:[68,87],Lh:[86,88],Re:[69,88],Rh:[87,89]},pr:["mat"]}],
+ neck:[{p:S(FR,{H:[44,18]}),ov:arrow(34,8,30,16)}]
+};
+
+/* ---------- Übungen ---------- */
+// w: Index in WOPT je Stufe [Einfach, Mittel, Schwer]; sec: geschätzte Dauer pro Satz in Sekunden
+const EX=[
+ {id:"curl",cat:"pull",lvl:0,name:"Bizeps-Curls",reps:["10–12","12","12"],w:[2,2,4],sec:45,needs:[],
+  how:"Aufrecht stehen, Ellbogen nah am Körper. Hanteln langsam zur Schulter beugen und kontrolliert absenken."},
+ {id:"row",cat:"pull",lvl:1,name:"Einarmiges Rudern",reps:["10 pro Seite","10 pro Seite","12 pro Seite"],w:[1,3,3],sec:75,needs:["chair"],
+  how:"Eine Hand auf Stuhl oder Tisch abstützen, Rücken gerade. Hantel zur Hüfte ziehen, Schulterblatt nach hinten unten, langsam absenken."},
+ {id:"dead",cat:"pull",lvl:2,name:"Deadlifts (rumänisch)",reps:["10","10","12"],w:[2,4,4],sec:45,needs:[],
+  how:"Hanteln vor den Oberschenkeln, Knie leicht gebeugt. Hüfte nach hinten schieben, Rücken neutral, Hanteln nah an den Beinen – dann aufrichten. Trainiert v. a. Gesäss, hintere Oberschenkel und Rücken."},
+ {id:"bench",cat:"push",lvl:0,name:"Bankdrücken am Boden",reps:["10–12","10–12","12"],w:[2,4,4],sec:45,needs:["mat"],
+  how:"Rückenlage, Knie angestellt. Hanteln von der Brust senkrecht nach oben drücken, Oberarme berühren unten sanft den Boden."},
+ {id:"spress",cat:"push",lvl:1,name:"Schulterpresse im Sitzen",reps:["10","10","12"],w:[2,2,2],sec:45,needs:["chair"],
+  how:"Aufrecht auf einem Stuhl sitzen. Hanteln von Schulterhöhe nach oben drücken, ohne ins Hohlkreuz zu gehen. Nur so weit wie schmerzfrei."},
+ {id:"push",cat:"push",lvl:2,name:"Liegestütze",reps:["10 an der Wand","8–10 erhöht (Tisch/Stuhl)","8–12 am Boden (ggf. auf Knien)"],w:[0,0,0],sec:45,needs:[["wall"],["chair"],["mat"]],
+  how:"Körper in einer Linie, Hände schulterbreit. Leichter: an der Wand oder an einer stabilen Ablage. Schwerer: am Boden, bei Bedarf auf den Knien."},
+ {id:"squat",cat:"legs",lvl:0,name:"Kniebeuge",reps:["10–12","10–12","12"],w:[0,3,3],sec:45,needs:[],
+  how:"Füsse hüftbreit, Gesäss nach hinten-unten wie zum Hinsetzen, Knie zeigen Richtung Zehen. Mit Gewicht: eine Hantel vor der Brust halten. Bei Bedarf auf einen Stuhl absitzen."},
+ {id:"lunge",cat:"legs",lvl:1,name:"Ausfallschritte",reps:["8 pro Seite","8 pro Seite","10 pro Seite"],w:[0,0,2],sec:75,needs:[],
+  how:"Grossen Schritt nach vorne (oder hinten), beide Knie beugen, Oberkörper aufrecht. Zurück in den Stand. Bei Bedarf an einer Stuhllehne halten."},
+ {id:"bulg",cat:"legs",lvl:2,name:"Bulgarian Split Squats",reps:["6–8 pro Seite","8 pro Seite","8–10 pro Seite"],w:[0,2,2],sec:80,needs:["chair"],
+  how:"Hinteren Fuss auf Stuhl oder Sofa ablegen. Vorderes Knie beugen, Oberkörper leicht nach vorne. Langsam und mit Halt beginnen; Steigerung: 2× 7 kg."},
+ {id:"superman",cat:"full",lvl:0,name:"Superman",reps:["8 × 3 Sek. halten","10 × 3 Sek. halten","10 × 5 Sek. halten"],w:[0,0,0],sec:45,needs:["mat"],
+  how:"Bauchlage, Blick zum Boden. Arme und Beine leicht anheben, kurz halten, absenken. Bei Beschwerden im unteren Rücken weglassen."},
+ {id:"farmers",cat:"full",lvl:1,name:"Farmers Carry",reps:["30 Sek. gehen","40 Sek. gehen","45 Sek. gehen"],w:[4,4,4],sec:45,needs:["walk"],
+  how:"Je eine Hantel seitlich halten, aufrecht stehen, Schultern tief. In ruhigen Schritten geradeaus gehen. Kurz beginnen, Weg frei von Stolperfallen."},
+ {id:"thruster",cat:"full",lvl:2,name:"Thruster",reps:["8","10","10–12"],w:[2,2,2],sec:45,needs:[],
+  how:"Hanteln auf Schulterhöhe. In die Kniebeuge gehen und beim Aufstehen die Hanteln in einer fliessenden Bewegung nach oben drücken."},
+ {id:"wrist",cat:"warm",name:"Handgelenkkreisen",reps:"30 Sek. je Richtung",sec:60,needs:[],
+  how:"Arme vor dem Körper, Fäuste locker. Handgelenke langsam kreisen, Richtung wechseln; zum Schluss Finger spreizen und schliessen. Pflicht vor jedem Training."},
+ {id:"march",cat:"warm",name:"Marschieren am Ort",reps:"60 Sek.",sec:60,needs:[],
+  how:"Knie abwechselnd anheben, Arme mitschwingen. Puls langsam erhöhen."},
+ {id:"armc",cat:"warm",name:"Armkreisen",reps:"30 Sek. vor & zurück",sec:60,needs:[],
+  how:"Arme seitlich ausstrecken und in kleinen, dann grösseren Kreisen bewegen."},
+ {id:"shoulder",cat:"warm",name:"Schulterkreisen",reps:"10× vor, 10× zurück",sec:45,needs:[],
+  how:"Arme locker hängen lassen, Schultern langsam nach vorne und hinten kreisen."},
+ {id:"hip",cat:"warm",name:"Hüftkreisen",reps:"10× je Richtung",sec:45,needs:[],
+  how:"Hände an die Hüfte, Füsse hüftbreit. Becken langsam kreisen."},
+ {id:"half",cat:"warm",name:"Halbe Kniebeuge mit Armschwung",reps:"10×",sec:45,needs:[],
+  how:"Leicht in die Knie gehen und dabei die Arme nach vorne schwingen. Bereitet Hüfte und Knie vor."},
+ {id:"chest",cat:"cool",name:"Brustdehnung",reps:"30 Sek.",sec:45,needs:[],
+  how:"Hände hinter dem Rücken verschränken, Brust öffnen, Schultern tief. Ruhig atmen."},
+ {id:"hams",cat:"cool",name:"Oberschenkel-Rückseite",reps:"30 Sek. pro Seite",sec:70,needs:[],
+  how:"Ein Bein gestreckt nach vorne auf die Ferse stellen, hinteres Knie beugen, Oberkörper mit geradem Rücken leicht nach vorne."},
+ {id:"calf",cat:"cool",name:"Wadendehnung an der Wand",reps:"30 Sek. pro Seite",sec:70,needs:["wall"],
+  how:"Hände an die Wand, ein Bein weit nach hinten, Ferse am Boden, vorderes Knie beugen."},
+ {id:"side",cat:"cool",name:"Seitliche Rumpfdehnung",reps:"20 Sek. pro Seite",sec:50,needs:[],
+  how:"Einen Arm über den Kopf führen und den Oberkörper sanft zur Seite neigen."},
+ {id:"child",cat:"cool",name:"Kindhaltung",reps:"45 Sek.",sec:50,needs:["mat"],
+  how:"Kniestand, Gesäss Richtung Fersen, Arme nach vorne ablegen und entspannt atmen. Bei Knieproblemen auslassen."},
+ {id:"neck",cat:"cool",name:"Nacken sanft dehnen",reps:"20 Sek. pro Seite",sec:50,needs:[],
+  how:"Kopf langsam zur Seite neigen (Ohr Richtung Schulter), Schultern locker lassen."}
+];
+const EXM={};EX.forEach(e=>{e.img=IMG[e.id];EXM[e.id]=e;});
+
+/* ---------- Logik ---------- */
+let state={lvl:0,tm:15,rounds:2,title:"",warm:[],main:[],cool:[]};
+let uc=0;const uid=()=>"u"+Date.now().toString(36)+(uc++);
+const pick=(v,l)=>Array.isArray(v)?v[l]:v;
+const isMain=e=>MAIN.includes(e.cat);
+function mk(id,l){const e=EXM[id];return {u:uid(),id,l,reps:pick(e.reps,l),w:e.w?pick(e.w,l):0,t:[]};}
+function needsOf(it){const n=EXM[it.id].needs||[];return Array.isArray(n[0])?n[it.l]:n;}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+function autoBuild(mix){
+  const L=state.lvl,T=state.tm;let main=[];
+  MAIN.forEach(c=>{
+    const prim=EX.find(e=>e.cat===c&&e.lvl===L);
+    const pool=EX.filter(e=>e.cat===c&&(e.lvl===L||e.lvl===L-1));
+    if(T===15) main.push(mix?pool[Math.floor(Math.random()*pool.length)]:prim);
+    else{main.push(prim);if(L>0)main.push(pool.find(e=>e!==prim));}
+  });
+  if(T===30&&L>0&&!mix) main=main.filter((e,i)=>i%2===0).concat(main.filter((e,i)=>i%2===1));
+  if(mix) main=shuf(main);
+  const nW=T===15?2:4,nC=T===15?2:4;
+  let wp=EX.filter(e=>e.cat==="warm"&&e.id!=="wrist"),cp=EX.filter(e=>e.cat==="cool");
+  if(mix){wp=shuf(wp);cp=shuf(cp);}
+  state.warm=[mk("wrist",L)].concat(wp.slice(0,nW).map(e=>mk(e.id,L)));
+  state.main=main.map(e=>mk(e.id,L));
+  state.cool=cp.slice(0,nC).map(e=>mk(e.id,L));
+  state.rounds=(L===0&&T===30)?4:2;
+  state.title=`Automatisch · ${LEVELS[L]} · ${T} Min.`;
+}
+function emptyBuild(){state.warm=[mk("wrist",state.lvl)];state.main=[];state.cool=[];state.rounds=2;state.title="Eigenes Workout";}
+function duration(st){let s=0;st.warm.concat(st.cool).forEach(it=>s+=EXM[it.id].sec);
+  let r=0;st.main.forEach(it=>r+=EXM[it.id].sec+PAUSE_EX);
+  if(st.main.length)s+=r*st.rounds+(st.rounds-1)*PAUSE_ROUND;return Math.max(1,Math.round(s/60));}
+function needsSum(st){let k2=0,k7=0;const set=new Set();
+  st.warm.concat(st.main,st.cool).forEach(it=>{const [a,b]=WNEED[it.w||0];k2=Math.max(k2,a);k7=Math.max(k7,b);needsOf(it).forEach(n=>set.add(n));});
+  return {k2,k7,items:[...set]};}
+function addItem(id){const e=EXM[id];const ph=e.cat==="warm"?"warm":e.cat==="cool"?"cool":"main";
+  if(id==="wrist"&&state.warm.some(x=>x.id==="wrist"))return "Handgelenkkreisen ist bereits enthalten";
+  state[ph].push(mk(id,state.lvl));edited();return `„${e.name}“ hinzugefügt (${CATN[e.cat]})`;}
+function move(ph,from,to){const a=state[ph];if(to<0||to>=a.length||from===to)return;const [x]=a.splice(from,1);a.splice(to,0,x);edited();}
+function edited(){if(state.title&&!/angepasst|Eigenes/.test(state.title))state.title+=" (angepasst)";}
+
+/* ---------- Darstellung ---------- */
+
+const YTQ={curl:"Bizeps Curls Kurzhantel richtig ausführen",row:"einarmiges Kurzhantelrudern richtige Ausführung",dead:"rumänisches Kreuzheben Kurzhantel richtig",
+ bench:"Floor Press Kurzhantel Bankdrücken am Boden",spress:"Schulterdrücken sitzend Kurzhantel richtig",push:"Liegestütze für Anfänger Wand erhöht richtig",
+ squat:"Kniebeuge richtig ausführen Anfänger",lunge:"Ausfallschritte richtig ausführen",bulg:"Bulgarian Split Squat Kurzhantel richtig",
+ superman:"Superman Übung Rücken richtig",farmers:"Farmers Walk Kurzhantel richtig",thruster:"Kurzhantel Thruster richtig ausführen",
+ wrist:"Handgelenke mobilisieren Aufwärmen",march:"Marschieren am Ort Aufwärmen",armc:"Armkreisen Aufwärmen",shoulder:"Schulterkreisen Mobilisation",
+ hip:"Hüftkreisen Mobilisation",half:"Kniebeuge mit Armschwung Aufwärmen",chest:"Brustdehnung stehend",hams:"Dehnung Oberschenkelrückseite stehend",
+ calf:"Wadendehnung an der Wand",side:"seitliche Rumpfdehnung stehend",child:"Kindhaltung Yoga Anleitung",neck:"Nacken sanft dehnen Anleitung"};
+function yt(e){return "https://www.youtube.com/results?search_query="+encodeURIComponent(YTQ[e.id]||e.name);}
+function ytLink(e,cls){return `<a class="${cls||"yt"}" href="${yt(e)}" target="_blank" rel="noopener" title="Video-Anleitungen auf YouTube">▶ Video</a>`;}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+function wText(i){return WOPT[i||0]==="ohne Gewicht"?"":"🏋️ "+WOPT[i];}
+function libCard(e){const m=isMain(e);
+  return `<div class="lcard ${m?"b-"+LC[e.lvl]:""}"><div class="lthumb" data-open="${e.id}" title="Anleitung anzeigen">${svg(e.img)}</div>
+  <div class="lname" data-open="${e.id}">${e.name}</div>
+  <div class="lmeta">${m?esc(WOPT[e.w[state.lvl]])+" · ":""}${esc(pick(e.reps,state.lvl))}</div>
+  ${ytLink(e,"yt ytc")}<button class="add" data-add="${e.id}">＋ hinzufügen</button></div>`;}
+function renderLib(){
+  let h=`<div class="lib-wrap"><div class="lib-grid"><div></div>`+LEVELS.map((l,k)=>`<div class="lh ${LC[k]}">${l}</div>`).join("");
+  MAIN.forEach(c=>{h+=`<div class="lc t-${c}">${CATL[c]}</div>`;[0,1,2].forEach(l=>{const e=EX.find(x=>x.cat===c&&x.lvl===l);h+=e?libCard(e):"<div></div>";});});
+  h+=`</div></div><h3>Aufwärmen</h3><div class="lib-row">${EX.filter(e=>e.cat==="warm").map(libCard).join("")}</div>
+  <h3>Abkühlen &amp; Dehnen</h3><div class="lib-row">${EX.filter(e=>e.cat==="cool").map(libCard).join("")}</div>`;
+  $("lib").innerHTML=h;}
+function card(it,i,ph,len){const e=EXM[it.id],lock=it.id==="wrist",m=ph==="main";
+  const nd=[wText(it.w)].concat(needsOf(it).map(n=>NEED[n])).filter(Boolean);
+  const wsel=m?`<label>Hanteln <select data-f="w">${WOPT.map((o,k)=>`<option value="${k}"${k===+it.w?" selected":""}>${o}</option>`).join("")}</select></label>`:"";
+  const ticks=m?`<div class="ticks">Erledigt: ${Array.from({length:state.rounds},(_,r)=>`<label><input type="checkbox" data-tick="${r}"${it.t&&it.t[r]?" checked":""}> Runde ${r+1}</label>`).join("")}</div>`:"";
+  return `<li class="mod t-${e.cat}" data-ph="${ph}" data-i="${i}">
+   <span class="handle" title="Zum Verschieben ziehen">⠿</span><span class="no">${i+1}</span>
+   <div class="thumb" data-open="${e.id}" title="Anleitung anzeigen">${svg(e.img)}</div>
+   <div class="info"><div class="nm"><span class="lnk" data-open="${e.id}">${e.name}</span>${m?`<span class="tag">${CATN[e.cat]}</span><span class="lv ${LC[e.lvl]}">${LEVELS[e.lvl]}</span>`:""}${lock?`<span class="lock">🔒 immer dabei</span>`:""}</div>
+    <div class="fields"><label>${m?"Wdh.":"Dauer"} <input data-f="reps" value="${esc(it.reps)}"></label>${wsel}</div>
+    <div class="nd">Benötigt: ${nd.length?nd.join(" · "):"nichts"} · ${ytLink(e)}</div>${ticks}</div>
+   <div class="ctl"><button data-act="up" title="Nach oben"${i===0?" disabled":""}>▲</button><button data-act="down" title="Nach unten"${i===len-1?" disabled":""}>▼</button>${lock?"":`<button data-act="del" title="Entfernen">✕</button>`}</div></li>`;}
+function phase(ph,title,sub,extra){const a=state[ph];
+  return `<div class="ph ph-${ph}"><div class="ph-h"><span class="ph-t">${title}</span><span class="ph-s">${sub}</span>${extra||""}</div>
+  <ol class="mods" data-ph="${ph}">${a.length?a.map((it,i)=>card(it,i,ph,a.length)).join(""):`<li class="empty">Noch leer – füge Übungen in Abschnitt 3 mit „＋ hinzufügen“ hinzu.</li>`}</ol></div>`;}
+function renderWorkout(){const st=state,d=duration(st),nd=needsSum(st);
+  const mw=st.warm.reduce((s,it)=>s+EXM[it.id].sec,0),mc=st.cool.reduce((s,it)=>s+EXM[it.id].sec,0);
+  const chips=(nd.k2?`<span class="chip">🏋️ ${nd.k2}× 2 kg</span>`:"")+(nd.k7?`<span class="chip">🏋️ ${nd.k7}× 7 kg</span>`:"")+(!nd.k2&&!nd.k7?`<span class="chip">ohne Hanteln</span>`:"")
+    +nd.items.map(n=>`<span class="chip">${NEED[n]}</span>`).join("")+`<span class="chip">📐 ca. 2 × 2 m Platz</span><span class="chip">💧 Wasser</span><span class="chip">👟 feste Schuhe</span>`;
+  const miss=MAIN.filter(c=>!st.main.some(it=>EXM[it.id].cat===c));
+  const cats=MAIN.map(c=>`<span class="cchip ${miss.includes(c)?"miss":"ok"}">${miss.includes(c)?"✗":"✓"} ${CATN[c]}</span>`).join("");
+  const rc=`<span class="rounds"><button data-act="r-" title="Weniger Runden">−</button><b>${st.rounds}</b> Runden<button data-act="r+" title="Mehr Runden">+</button></span>`;
+  $("wk").innerHTML=`<div class="wk-head"><div><h2><span class="num">5</span>Dein Workout</h2><div class="sub">${esc(st.title)}</div></div><div class="dur">⏱️ ca. ${d} Min.</div></div>
+   <div class="flowline"><span class="p">① Aufwärmen ~${Math.round(mw/60)} Min.</span>→<span class="p">② Zirkel: ${st.main.length} Übungen × ${st.rounds} Runden</span>→<span class="p">③ Abkühlen ~${Math.round(mc/60)} Min.</span></div>
+   <div class="wk-sum"><div class="box"><div class="bl">🧰 Das brauchst du</div>${chips}</div>
+    <div class="box"><div class="bl">✅ Alle Kategorien im Zirkel?</div>${cats}${miss.length?`<div class="warn">Es fehlt: ${miss.map(c=>CATL[c]).join(", ")}. Füge in Abschnitt 3 eine passende Übung hinzu.</div>`:""}</div></div>
+   <div class="whint">🏋️ <b>Gewicht prüfen:</b> 8–12 saubere Wdh., danach wären noch 2–3 möglich, kein Zittern = passt. Jeder Satz viel zu leicht → Gewicht erhöhen oder anspruchsvollere Übung wählen.</div>
+   ${phase("warm","① Aufwärmen","Übungen nacheinander, ohne Pause. Handgelenke sind immer dabei.")}
+   ${phase("main","② Kraft-Zirkel",`Alle Übungen nacheinander = 1 Runde. ${PAUSE_EX} Sek. Pause zwischen Übungen, ${PAUSE_ROUND} Sek. zwischen Runden.`,rc)}
+   ${phase("cool","③ Abkühlen & Dehnen","Ruhig atmen, nicht wippen.")}`;}
+function syncCfg(){document.querySelectorAll('input[name=lvl]').forEach(r=>r.checked=+r.value===state.lvl);
+  document.querySelectorAll('input[name=tm]').forEach(r=>r.checked=+r.value===state.tm);}
+function save(){try{localStorage.setItem("kt50_v2",JSON.stringify(state));}catch(e){}}
+function render(){renderWorkout();save();}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1800);}
+function openDetail(id){const e=EXM[id],m=isMain(e);
+  const tbl=m?`<table><tr><th>Stufe</th><th>Wiederholungen</th><th>Hanteln</th></tr>${[0,1,2].map(l=>`<tr><td>${LEVELS[l]}</td><td>${esc(e.reps[l])}</td><td>${WOPT[e.w[l]]}</td></tr>`).join("")}</table>`:`<p><b>Dauer:</b> ${esc(e.reps)}</p>`;
+  const n=[...new Set([].concat(...(Array.isArray((e.needs||[])[0])?e.needs:[e.needs||[]])))].map(k=>NEED[k]);
+  $("dbody").innerHTML=`<button class="dclose" data-close>✕</button><h3>${e.name}</h3>
+   <div>${m?`<span class="lv ${LC[e.lvl]}">${LEVELS[e.lvl]}</span> · ${CATL[e.cat]}`:CATN[e.cat]}</div>
+   <div class="dimg">${svg(e.img)}</div><p>${e.how}</p><p>${ytLink(e,"yt ytbig")} genaue Erklärung als Video (YouTube-Suche)</p>${tbl}<p><b>Benötigt:</b> ${n.length?n.join(" · "):"nur etwas Platz"}</p>
+   <button class="add" data-add="${e.id}">＋ zum Workout hinzufügen</button>`;
+  const d=$("dlg");if(d.showModal)d.showModal();else d.setAttribute("open","");}
+
+function init(){
+  let ok=false;try{const s=JSON.parse(localStorage.getItem("kt50_v2"));if(s&&s.main){state=s;ok=true;}}catch(e){}
+  if(!ok)autoBuild(false);
+  if(!state.warm.some(x=>x.id==="wrist"))state.warm.unshift(mk("wrist",state.lvl));
+  syncCfg();renderLib();render();
+  document.querySelectorAll('input[name=lvl]').forEach(r=>r.onchange=()=>{state.lvl=+r.value;renderLib();save();});
+  document.querySelectorAll('input[name=tm]').forEach(r=>r.onchange=()=>{state.tm=+r.value;save();});
+  $("btnGen").onclick=()=>{autoBuild(false);render();$("wk").scrollIntoView({behavior:"smooth"});};
+  $("btnShuffle").onclick=()=>{autoBuild(true);render();$("wk").scrollIntoView({behavior:"smooth"});toast("Neu gemischt");};
+  $("btnEmpty").onclick=()=>{emptyBuild();render();$("lib").scrollIntoView({behavior:"smooth"});toast("Leeres Workout – jetzt Übungen hinzufügen");};
+  $("btnPrint").onclick=()=>window.print();
+  document.addEventListener("click",ev=>{const t=ev.target;
+    const a=t.closest("[data-add]");if(a){toast(addItem(a.dataset.add));render();return;}
+    if(t.closest("[data-close]")||t.id==="dlg"){$("dlg").close&&$("dlg").close();return;}
+    const o=t.closest("[data-open]");if(o){openDetail(o.dataset.open);return;}
+    const b=t.closest("[data-act]");if(!b||!$("wk").contains(b))return;const act=b.dataset.act;
+    if(act==="r-"||act==="r+"){state.rounds=Math.min(6,Math.max(1,state.rounds+(act==="r+"?1:-1)));edited();render();return;}
+    const li=b.closest(".mod");const ph=li.dataset.ph,i=+li.dataset.i;
+    if(act==="up")move(ph,i,i-1);else if(act==="down")move(ph,i,i+1);
+    else if(act==="del"){state[ph].splice(i,1);edited();}
+    render();});
+  $("wk").addEventListener("change",ev=>{const t=ev.target,li=t.closest(".mod");if(!li)return;const it=state[li.dataset.ph][+li.dataset.i];
+    if(t.dataset.f==="reps")it.reps=t.value;else if(t.dataset.f==="w")it.w=+t.value;
+    else if(t.dataset.tick!==undefined){it.t=it.t||[];it.t[+t.dataset.tick]=t.checked;save();return;}
+    edited();render();});
+  // Verschieben per Griff ⠿ – funktioniert mit Finger, Apple Pencil und Maus (Pointer Events)
+  let drag=null;const wk=$("wk");
+  const clear=()=>wk.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));
+  wk.addEventListener("pointerdown",ev=>{const hd=ev.target.closest(".handle");if(!hd)return;
+    const li=hd.closest(".mod");ev.preventDefault();
+    drag={ph:li.dataset.ph,i:+li.dataset.i,to:+li.dataset.i,li,id:ev.pointerId};
+    li.classList.add("dragging");try{hd.setPointerCapture(ev.pointerId);}catch(e){}
+    if(navigator.vibrate)navigator.vibrate(10);});
+  wk.addEventListener("pointermove",ev=>{if(!drag||ev.pointerId!==drag.id)return;ev.preventDefault();
+    const el=document.elementFromPoint(ev.clientX,ev.clientY);const li=el&&el.closest(".mod");clear();
+    if(li&&li.dataset.ph===drag.ph&&li!==drag.li){li.classList.add("over");drag.to=+li.dataset.i;}
+    // automatisch scrollen am Bildschirmrand
+    const m=80;if(ev.clientY<m)window.scrollBy(0,-12);else if(ev.clientY>window.innerHeight-m)window.scrollBy(0,12);});
+  const end=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;clear();d.li.classList.remove("dragging");
+    if(ev.type==="pointerup"&&d.to!==d.i){move(d.ph,d.i,d.to);}render();};
+  wk.addEventListener("pointerup",end);wk.addEventListener("pointercancel",end);
+}
+if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
